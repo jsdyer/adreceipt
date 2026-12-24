@@ -1,0 +1,25 @@
+{
+  "checked": "2026-12-24",
+  "period": "2017–18 to 2023–24",
+  "related": [
+    "crownlosses",
+    "Crown Losses"
+  ],
+  "presets": [
+    [
+      "Opening example",
+      ""
+    ],
+    [
+      "Try a comparison",
+      "year=2023-2024&category=Internet"
+    ]
+  ],
+  "sources": [
+    {
+      "file": "source.csv",
+      "url": "https://donnees-data.tpsgc-pwgsc.gc.ca/bi1/placemedia-mediaplace/placemedia-mediaplace.csv",
+      "sha256": "a5f3ef6605ebfc3d32e4779fb3d64fb77aec1007aaa96e02ddb18ed6f45ec0f6"
+    }
+  ]
+}

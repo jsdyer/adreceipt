@@ -1,40 +1,239 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
-}
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
-    }
+import {
+  $,
+  el,
+  put,
+  fmt,
+  action,
+  param,
+  save,
+  open,
+  historyBars,
+  select,
+} from "./ui.mjs";
+import { sum, group, allocate } from "./model.mjs";
+open((rows) => {
+  const unique = (k) => [...new Set(rows.map((r) => r[k]))].sort();
+  const years = unique(0),
+    cats = unique(2);
+  const dollar = (n) => (n < 0 ? "−$" : "$") + fmt(Math.abs(n) / 100, 2);
+  const colors = ["#773bbd", "#e36c3b", "#68b49d", "#bc3d79", "#4084bf"];
+  const filters = { department: 1, audience: 4, language: 5, manager: 7 };
+  let year = param("year", years, years.at(-1)),
+    category = param("category", cats, "Internet"),
+    budget = cats.map(() => 20),
+    printed = false;
+  const cover = () => {
+    $("sealed").hidden = true;
+    $("register").classList.remove("covered");
+  };
+  if (!location.hash) {
+    $("sealed").hidden = false;
+    $("register").classList.add("covered");
+  }
+  $("reveal").onclick = () => {
+    cover();
+    $("receiptTitle").focus();
+  };
+  const scope = {};
+  const sliders = cats.map((name, i) => {
+    const label = el("label", null, $("allocation"));
+    const top = el("span", name, label, "spread");
+    const out = el("strong", "", top);
+    const s = el("input", null, label);
+    s.type = "range";
+    s.min = 0;
+    s.max = 100;
+    s.setAttribute("aria-label", name);
+    s.oninput = () => {
+      budget = allocate(budget, i, +s.value);
+      reset();
+    };
+    return [s, out];
   });
-}
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+  function reset() {
+    sliders.forEach(([s, out], i) => {
+      s.value = budget[i];
+      out.textContent = "$" + budget[i];
+    });
+    printed = false;
+    render();
+  }
+  select("year", years.slice().reverse(), year, (y) => {
+    year = y;
+    cover();
+    render();
+  });
+  for (const [key, index] of Object.entries(filters)) {
+    const opts = ["*", ...unique(index)];
+    scope[key] = param(key, opts, "*");
+    select(
+      key,
+      opts.map((v) => [v === "*" ? "All" : v || "Unspecified", v]),
+      scope[key],
+      (v) => {
+        scope[key] = v;
+        cover();
+        render();
+      },
+    );
+  }
+  $("filters").open = Object.keys(scope).some(
+    (k) => k !== "department" && scope[k] !== "*",
+  );
+  $("play").onclick = () => {
+    cover();
+    printed = true;
+    render();
+    $("receiptTitle").focus();
+  };
+  $("equal").onclick = () => {
+    budget.fill(20);
+    reset();
+  };
+  $("clear").onclick = () => {
+    cover();
+    for (const k in filters) $(k).value = scope[k] = "*";
+    render();
+  };
+  function render() {
+    $("year").value = year;
+    const selected = rows.filter((r) =>
+      Object.keys(scope).every(
+        (k) => scope[k] === "*" || scope[k] === r[filters[k]],
+      ),
+    );
+    const batch = selected.filter((r) => r[0] === year),
+      total = sum(batch);
+    const amounts = new Map(group(batch, 2)),
+      actual = cats.map((c) => ((amounts.get(c) || 0) * 100) / total);
+    put(
+      "score",
+      !printed
+        ? ""
+        : total <= 0
+          ? "Select a positive total for comparison."
+          : "Move about $" +
+            fmt(
+              actual.reduce((s, v, i) => s + Math.abs(v - budget[i]), 0) / 2,
+              2,
+            ) +
+            " between lines to match this receipt.",
+    );
+    put(
+      "receiptTitle",
+      year +
+        " / " +
+        (scope.department === "*" ? "All departments" : scope.department),
+    );
+    put(
+      "scope",
+      Object.values(scope)
+        .slice(1)
+        .filter((v) => v !== "*")
+        .map((v) => v || "Unspecified")
+        .join(" · "),
+    );
+    put("total", batch.length ? dollar(total) : "No rows");
+    put(
+      "records",
+      fmt(batch.length) + " of " + fmt(rows.length) + " source rows",
+    );
+    const lines = $("lines"),
+      focus = lines.contains(document.activeElement);
+    lines.replaceChildren();
+    $("roll").replaceChildren();
+    const comparable = total > 0 && actual.every((v) => v >= 0);
+    $("roll").hidden = !comparable;
+    put("scale", total > 0 ? "Per $100" : "Net amount");
+    for (const [i, n] of cats.entries()) {
+      const v = amounts.get(n) ?? 0;
+      const btn = action(
+        lines,
+        null,
+        () => {
+          category = n;
+          render();
+        },
+        n === category,
+      );
+      el("i", null, btn).style.background = colors[i];
+      el("span", n, btn);
+      el(
+        "strong",
+        !batch.length ? "—" : total > 0 ? dollar(actual[i] * 100) : dollar(v),
+        btn,
+      );
+      el(
+        "small",
+        (amounts.has(n) ? dollar(v) : "No rows") +
+          (printed ? " · Yours $" + budget[i] : ""),
+        btn,
+      );
+      if (comparable) {
+        const mark = el("i", null, $("roll"));
+        mark.style.width = actual[i] + "%";
+        mark.style.background = colors[i];
+      }
+      if (focus && category === n) btn.focus({ preventScroll: true });
+    }
+    put(
+      "note",
+      !batch.length
+        ? "No matching rows. Try clearing a filter."
+        : !comparable
+          ? "Signed adjustments affect this total. The colour strip is unavailable."
+          : "Dollars on the second line are the reported amounts.",
+    );
+    const slice = batch.filter((r) => r[2] === category);
+    put(
+      "cat",
+      category +
+        " / " +
+        (slice.length ? dollar(sum(slice)) : "No matching placements"),
+    );
+    for (const [id, k] of [
+      ["types", 3],
+      ["departments", 1],
+    ]) {
+      const node = $(id);
+      node.replaceChildren();
+      if (k === 1 && scope.department !== "*") continue;
+      if (k === 1 && slice.length) el("b", "Top departments", node);
+      for (const [n, v] of group(slice, k).slice(0, k === 1 ? 4 : Infinity)) {
+        const row = el("div", null, node, "spread");
+        el("span", n, row);
+        el("strong", dollar(v), row);
+      }
+    }
+    const byYear = years.map((y) =>
+      selected.filter((r) => r[0] === y && r[2] === category),
+    );
+    const vals = byYear.map((r) => (r.length ? sum(r) : null));
+    put("trend", category + " · fiscal year starting");
+    put(
+      "trendNote",
+      year +
+        " · " +
+        (slice.length ? dollar(sum(slice)) : "No matching rows") +
+        ". Select a year to see the receipt. Blank columns have no positive spending.",
+    );
+    historyBars(
+      years,
+      vals.map((v) => (v > 0 ? v : null)),
+      year,
+      (y) => {
+        year = y;
+        cover();
+        render();
+      },
+      "CAD",
+      dollar,
+    );
+    save({
+      year,
+      category,
+      ...Object.fromEntries(Object.entries(scope).filter(([, v]) => v !== "*")),
+    });
+  }
+  reset();
+});

@@ -1,16 +1,25 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "adreceipt",
+  "title": "Ad Receipt",
+  "description": "Split $100 across five kinds of advertising. Open a federal department’s receipt to see how much went to search, social media and more.",
+  "category": "disclosures",
+  "tags": [
+    "PSPC",
+    "government",
+    "advertising",
+    "media spending",
+    "marketing",
+    "federal",
+    "TV",
+    "print"
+  ],
+  "icon": "receipt-text",
+  "url": "/adreceipt/",
+  "source": "https://github.com/jsdyer/adreceipt",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "PSPC reports ad placements through the Agency of Record from 2017–18 to 2023–24. Production costs are excluded."
   }
 }

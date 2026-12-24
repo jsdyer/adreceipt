@@ -1,21 +1,20 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
+import { allocate, group, sum } from "../web/model.mjs";
+import test from "node:test";
+import assert from "node:assert/strict";
+test("Budget stays at 100 across extreme edits", () => {
+  let v = [20, 20, 20, 20, 20];
+  for (let j = 100; j >= 0; j--) {
+    v = allocate(v, j % 5, j);
+    assert.equal(v[j % 5], j);
+    assert.equal(
+      v.reduce((s, n) => s + n),
+      100,
+    );
+    assert.ok(v.every((n) => n >= 0));
+  }
 });
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
+test("Signed adjustments stay in the receipt", () => {
+  const data = ["-0.13", "72.33"].map((n) => [0, 1, "Internet", 2, 3, 4, n]);
+  assert.equal(sum(data), 7220);
+  assert.deepEqual(group(data, 2), [["Internet", 7220]]);
 });
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
-});
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
-});
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });
