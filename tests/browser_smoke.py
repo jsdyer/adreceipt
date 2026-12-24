@@ -74,6 +74,17 @@ def check():
             page.locator("#source-link").click()
             assert page.url == original
             inspect()
+            # A new selection in the same tab must replace the displayed comparison.
+            import json
+
+            preset = json.loads((ROOT / "scripts/edition.json").read_text())["presets"][
+                1
+            ][1]
+            if original.split("#")[-1] != preset:
+                with page.expect_request("**/series.json"):
+                    page.evaluate("(p) => { location.hash = p }", preset)
+                page.wait_for_selector("#workspace")
+                assert not errors
             page.close()
         browser.close()
     server.shutdown()

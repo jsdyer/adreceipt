@@ -103,7 +103,11 @@ export async function open(start) {
       "choose",
       (v) => {
         if (v !== "choose") {
-          location.hash = v;
+          history.replaceState(
+            null,
+            "",
+            location.pathname + location.search + (v ? "#" + v : ""),
+          );
           location.reload();
         }
       },
@@ -132,6 +136,11 @@ export async function open(start) {
       $("sources").scrollIntoView();
       $("sources").querySelector("summary").focus({ preventScroll: true });
     };
+    // A copied comparison can be opened from another example in the same tab.
+    // In-page controls use replaceState and never trigger this listener.
+    window.addEventListener("hashchange", () => {
+      if (!location.hash || location.hash.includes("=")) location.reload();
+    });
     $("workspace").hidden = false;
     start(data.rows);
     $("status").hidden = true;
