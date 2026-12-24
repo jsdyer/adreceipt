@@ -5,35 +5,32 @@ import {
   fmt,
   action,
   param,
-  save,
   open,
   historyBars,
   select,
 } from "./ui.mjs";
 import { sum, group, allocate } from "./model.mjs";
-open((rows) => {
+import { explorer } from "./compare.mjs";
+import { evidence, dollar } from "./evidence.mjs";
+
+open((data) => {
+  const { rows } = data;
+  const audit = evidence(data);
   const unique = (k) => [...new Set(rows.map((r) => r[k]))].sort();
   const years = unique(0),
     cats = unique(2);
-  const dollar = (n) => (n < 0 ? "−$" : "$") + fmt(Math.abs(n) / 100, 2);
   const colors = ["#773bbd", "#e36c3b", "#68b49d", "#bc3d79", "#4084bf"];
   const filters = { department: 1, audience: 4, language: 5, manager: 7 };
+  const even = () =>
+    cats.map(
+      (_, i) =>
+        Math.round(((i + 1) * 100) / cats.length) -
+        Math.round((i * 100) / cats.length),
+    );
   let year = param("year", years, years.at(-1)),
     category = param("category", cats, "Internet"),
-    budget = cats.map(() => 20),
+    budget = even(),
     printed = false;
-  const cover = () => {
-    $("sealed").hidden = true;
-    $("register").classList.remove("covered");
-  };
-  if (!location.hash) {
-    $("sealed").hidden = false;
-    $("register").classList.add("covered");
-  }
-  $("reveal").onclick = () => {
-    cover();
-    $("receiptTitle").focus();
-  };
   const scope = {};
   const sliders = cats.map((name, i) => {
     const label = el("label", null, $("allocation"));
@@ -60,7 +57,6 @@ open((rows) => {
   }
   select("year", years.slice().reverse(), year, (y) => {
     year = y;
-    cover();
     render();
   });
   for (const [key, index] of Object.entries(filters)) {
@@ -72,7 +68,6 @@ open((rows) => {
       scope[key],
       (v) => {
         scope[key] = v;
-        cover();
         render();
       },
     );
@@ -81,20 +76,42 @@ open((rows) => {
     (k) => k !== "department" && scope[k] !== "*",
   );
   $("play").onclick = () => {
-    cover();
     printed = true;
     render();
     $("receiptTitle").focus();
   };
   $("equal").onclick = () => {
-    budget.fill(20);
+    budget = even();
     reset();
   };
   $("clear").onclick = () => {
-    cover();
     for (const k in filters) $(k).value = scope[k] = "*";
     render();
   };
+  const panels = explorer({
+    data,
+    years,
+    cats,
+    scope,
+    filters,
+    unique,
+    audit,
+    current: () => ({ year, category }),
+    update: (patch) => {
+      if (patch.year) year = patch.year;
+      if (patch.category) category = patch.category;
+      if (patch.reset) for (const k in filters) scope[k] = "*";
+      if (patch.key) scope[patch.key] = patch.value;
+      for (const k in filters) $(k).value = scope[k];
+      if (
+        Object.keys(scope).some((k) => k !== "department" && scope[k] !== "*")
+      ) {
+        $("filters").open = true;
+      }
+      printed = false;
+      render();
+    },
+  });
   function render() {
     $("year").value = year;
     const selected = rows.filter((r) =>
@@ -102,16 +119,20 @@ open((rows) => {
         (k) => scope[k] === "*" || scope[k] === r[filters[k]],
       ),
     );
+    panels(selected, year, category);
+    if ($("single").hidden) return;
     const batch = selected.filter((r) => r[0] === year),
       total = sum(batch);
     const amounts = new Map(group(batch, 2)),
-      actual = cats.map((c) => ((amounts.get(c) || 0) * 100) / total);
+      actual = cats.map((c) =>
+        total > 0 ? ((amounts.get(c) || 0) * 100) / total : null,
+      );
     put(
       "score",
       !printed
         ? ""
-        : total <= 0
-          ? "Select a positive total for comparison."
+        : total <= 0 || actual.some((v) => v < 0)
+          ? "A $100 split requires a positive total with no negative lines."
           : "Move about $" +
             fmt(
               actual.reduce((s, v, i) => s + Math.abs(v - budget[i]), 0) / 2,
@@ -160,7 +181,7 @@ open((rows) => {
       el("span", n, btn);
       el(
         "strong",
-        !batch.length ? "—" : total > 0 ? dollar(actual[i] * 100) : dollar(v),
+        !amounts.has(n) ? "—" : total > 0 ? dollar(actual[i] * 100) : dollar(v),
         btn,
       );
       el(
@@ -223,17 +244,11 @@ open((rows) => {
       year,
       (y) => {
         year = y;
-        cover();
         render();
       },
       "CAD",
       dollar,
     );
-    save({
-      year,
-      category,
-      ...Object.fromEntries(Object.entries(scope).filter(([, v]) => v !== "*")),
-    });
   }
   reset();
 });

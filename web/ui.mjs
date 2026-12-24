@@ -142,7 +142,7 @@ export async function open(start) {
       if (!location.hash || location.hash.includes("=")) location.reload();
     });
     $("workspace").hidden = false;
-    start(data.rows);
+    start(data);
     $("status").hidden = true;
   } catch (e) {
     put(

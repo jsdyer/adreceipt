@@ -91,7 +91,17 @@ def generate(parts):
     ensure(len(data) > 1 and all(len(r) == len(data[0]) for r in data))
     dest = io.StringIO()
     csv.writer(dest, lineterminator="\n").writerows(data)
+    game = CONFIG["game"]
+    ensure(all(type(game[k]) is int and game[k] > 0 for k in ["rounds", "rowsPerPage"]))
+    first, last, medium = game["first"]
+    ensure(
+        first != last
+        and all(
+            any(r[0] == y and r[2] == medium for r in data[1:]) for y in [first, last]
+        )
+    )
     series = {
+        "game": game,
         "fields": data[0],
         "rows": data[1:],
         "checked": CONFIG["checked"],

@@ -1,7 +1,7 @@
 {
   "id": "adreceipt",
   "title": "Ad Receipt",
-  "description": "Split $100 across five kinds of advertising. Open a federal department’s receipt to see how much went to search, social media and more.",
+  "description": "Compare two federal ad receipts or split $100 yourself.",
   "category": "disclosures",
   "tags": [
     "PSPC",
@@ -11,7 +11,11 @@
     "marketing",
     "federal",
     "TV",
-    "print"
+    "print",
+    "media placements",
+    "ad spending quiz",
+    "social media",
+    "internet advertising"
   ],
   "icon": "receipt-text",
   "url": "/adreceipt/",

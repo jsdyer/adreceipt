@@ -513,26 +513,225 @@ label select {
     gap: 0.7rem;
   }
 }
-.covered #paper,
-.covered #paper + .panel {
-  display: none;
+/* Two receipts on a counter. The first track has ten $10 segments.
+   Dollar bars use a common scale so their lengths can be compared. */
+:root {
+  --counter:#261435;
+  --scene:radial-gradient(ellipse 80vw 40rem at 15% 0, #7d36aa, transparent), #341953;
 }
-#sealed {
-  text-align: center;
-  background: #2d134c;
-  padding: 2rem 1rem;
+#workspace,.stack { grid-template-columns:minmax(0,1fr) }
+header { padding:.55rem 0 }
+main { padding-top:1rem }
+.lead { margin-bottom:.85rem }
+.lead h1 { font-size:clamp(2.4rem,5.3vw,4.4rem) }
+.lead img { width:clamp(74px,9vw,100px) }
+.intro { margin-top:.38rem }
+#views {
+  display:grid;
+  grid-template-columns:.94fr 1.22fr .93fr;
+  gap:.25rem;
+  padding:.25rem;
+  border-radius:.9rem;
+  background:var(--counter);
 }
-.slip {
-  font: 700 1rem/1.8 monospace;
-  background: #fff6db;
-  color: #371452;
-  padding: 2rem 1rem;
-  box-shadow: 0 8px #b798e3;
-  transform: rotate(4deg);
-  width: 76%;
-  margin: 0.5rem auto 2rem;
-  border-block: 3px dashed #bea078;
+#views button { padding:.55rem .16rem; border-color:transparent }
+#duo { gap:.65rem }
+#question,#comparison,#drawer {
+  background:var(--counter);
+  border:1px solid #9468a4;
+  border-radius:1.2rem;
+  padding:clamp(.9rem,2vw,1.4rem);
+  overflow-wrap:anywhere;
 }
-.slip b {
-  font-size: clamp(1.6rem, 4vw, 3.3rem);
+#question { width:min(100%,45rem); justify-self:center }
+#prompt { margin-top:.5rem }
+#progress { padding:.5rem .75rem; background:#583177; border-radius:.8rem }
+#progress b { color:#fff5ce }
+#comparison { align-self:start; scroll-margin-top:1rem }
+#conditions { font-size:.92rem; line-height:1.3; color:#efe4fc }
+#points { font-size:.9rem }
+#prompt,#subject,#answer,#count { outline:0 }
+.tickets,#change { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.58rem,2.1vw,1.15rem) }
+.tickets { margin-top:.92rem }
+.bill {
+  --stock:#ffefca;
+  --dye:#9c4422;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  min-width:0;
+  padding:clamp(.58rem,1.6vw,1.25rem);
+  padding-bottom:.65rem;
+  background:var(--stock);
+  color:#2d1d35;
+  border:0;
+  border-top:6px solid var(--dye);
+  border-radius:.36rem .36rem 0 0;
+  line-height:1.23;
+  text-align:left;
+  margin-bottom:8px;
+}
+.bill:last-child { --stock:#bcf8e8; --dye:#11635e }
+.bill::after {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-7px;
+  height:8px;
+  background:linear-gradient(135deg,var(--stock) 50%,transparent 50%) 0 0/16px 100% repeat-x,
+             linear-gradient(225deg,var(--stock) 50%,transparent 50%) 0 0/16px 100% repeat-x;
+}
+.fiscal {
+  display:block;
+  font:800 clamp(1.03rem,2.5vw,1.32rem)/1.2 ui-monospace,monospace;
+  padding-bottom:.42rem;
+  border-bottom:1.5px dashed #604f6388;
+  color:var(--dye);
+}
+.bill .label {
+  margin:.62rem 0 .12rem;
+  font:700 .81rem/1.14 ui-monospace,monospace;
+  text-transform:uppercase;
+  color:#584450;
+}
+.bill .fraction,.bill .cash { font-size:clamp(1.24rem,4.8vw,2.12rem); font-weight:850; letter-spacing:-.048em }
+.bill .cash { font-size:clamp(1rem,3.6vw,1.78rem) }
+.bill .hundred,.bill .amount { position:relative; display:flex; height:.76rem; background:#31153723; border-radius:3px; overflow:hidden; margin:.4rem 0 .08rem }
+.bill .hundred::after {
+  position:absolute;
+  content:"";
+  inset:0;
+  background:repeating-linear-gradient(to right, transparent 0 calc(10% - 2px), var(--stock) calc(10% - 2px) 10%);
+}
+.bill .amount { height:.48rem; background:#32194024 }
+.bill i { display:block; border-radius:inherit; background:var(--dye) }
+.bill i.negative { background:repeating-linear-gradient(-45deg,#932646 0 4px,#fff4e1 4px 7px) }
+.bill .exact { margin-top:.36rem; color:#462853 }
+.bill .allTotal,.bill .exact { font-size:clamp(.79rem,1.6vw,.93rem); line-height:1.2; letter-spacing:-.012em }
+.bill .allTotal { margin-bottom:.3rem }
+.bill .totalLabel { border-top:1px dashed #604f6388; padding-top:.5rem }
+.bill .plain { align-self:flex-start; margin:auto 0 -.35rem; padding-inline:0; min-height:42px }
+.bill .pick {
+  margin-top:.75rem;
+  display:grid;
+  place-items:center;
+  padding:.65rem .25rem;
+  color:white;
+  background:var(--dye);
+  border-radius:.47rem;
+}
+#choices { margin-bottom:.45rem }
+#choices .bill { transition:transform .12s }
+#choices button:hover { transform:translateY(-3px); box-shadow:none }
+#choices button:focus-visible { outline-color:#fff }
+#choices .fraction { font-size:clamp(1.55rem,5.2vw,2.7rem) }
+.plain { background:none; border:0; padding:.4rem .15rem; font-size:.85rem; text-decoration:underline; text-underline-offset:.22em }
+#change { margin-top:.75rem }
+#mobileResult { display:none }
+.reversal { display:flex; align-items:center; gap:.85rem; border-top:1px dashed #af84ca; padding-top:.9rem }
+#reverse { flex:0 0 46%; font-size:.88rem }
+#reverseCount { font-size:.85rem }
+#mediaTypes p { grid-column:1/-1 }
+#change b,#change span { display:block; line-height:1.3 }
+#change span { font-size:.83rem }
+#change b { color:#ffcdcd;font-size:clamp(1rem,2vw,1.36rem);letter-spacing:-.035em }
+#meaning { font-weight:650; color:#fff4d2; margin-top:.68rem; font-size:.96rem }
+#settings { align-self:start; gap:.8rem; border:1px solid #81548a }
+#mediums { display:flex; flex-wrap:wrap; gap:.32rem }
+#mediums button { font-size:.86rem; padding:.5rem .62rem; flex:auto }
+#moreFilters { padding:.6rem 0 }
+#moreFilters .stack { margin-top:.65rem }
+#copyStatus:empty { display:none }
+#copyStatus { overflow-wrap:anywhere; font-size:.82rem; flex:1 0 100% }
+#breakdown { grid-column:1/-1; gap:.65rem }
+#mediaTypes { display:grid; grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1fr));align-items:center;gap:.25rem; border-radius:.75rem; color:#341953; background:#fffaed; padding:.8rem }
+#mediaTypes span,#mediaTypes button { text-align:right }
+#mediaTypes span:first-child { text-align:left }
+#mediaTypes span { font-weight:800; color:#6c3779 }
+#mediaTypes b,#mediaTypes span,#mediaTypes button { font-size:.93rem; line-height:1.2; overflow-wrap:anywhere }
+#mediaTypes button { padding-inline:0 }
+#evidence .spread { display:grid; grid-template-columns:auto 1fr 1fr; border-bottom:1px dashed #bfa2cd; gap:.4rem }
+#evidence a { display:inline-block; margin-top:.65rem; font-weight:650; font-size:.88rem }
+#drawer { padding:1.1rem; scroll-margin-top:.65rem }
+#drawInner { margin-top:1rem; scroll-margin-top:.65rem }
+#auditRows { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.55rem }
+#auditRows>div { padding:.85rem; background:#fffaed; color:#341953; border-radius:.75rem }
+#auditRows p { margin-top:.34rem; line-height:1.27; font-size:.86rem }
+button:disabled { opacity:.65; cursor:default }
+#single .stack { min-width:0 }
+#paper button { font-size:.86rem }
+@media(min-width:890px) {
+  #result { grid-template-columns:1.32fr 1fr; gap:1.1rem }
+  #settings { gap:.82rem; padding:1.2rem }
+}
+@media(max-width:889px) {
+  #mobileResult { display:block; font-size:.94rem; background:#231431; padding:.4rem }
+  #choices .pick { display:none }
+  #choices .fiscal::after { content:" ↗" }
+  #choices .bill { padding:.55rem .7rem .7rem }
+  #choices .label { margin-top:.35rem }
+  #choices .bill .hundred { margin-top:.25rem; height:.57rem }
+}
+@media(max-width:770px) {
+  .lead img { display:block; position:absolute; top:.45rem; right:.25rem; width:3.4rem; margin:0 }
+  .lead { position:relative }
+  .lead .eyebrow { max-width:calc(100% - 3.25rem); font-size:.66rem; letter-spacing:.025em }
+  .lead h1 { margin-top:.16rem }
+  .intro { font-size:.96rem; line-height:1.26 }
+  header { padding:.4rem 0; font-size:.72rem; gap:.25rem }
+  header img { width:1.48rem; margin-right:.25rem }
+  main { padding-top:.58rem }
+  .lead { margin-bottom:.67rem }
+  [data-coolcode-commitments] { font-size:.8rem }
+  #views button { font-size:clamp(.8rem,3.6vw,.93rem) }
+  #question,#comparison { padding:.8rem }
+  #question .small { line-height:1.26 }
+  #workspace { gap:.6rem }
+  #subject { font-size:1.16rem }
+  #change b { font-size:1rem }
+  #change span { font-size:.8rem }
+  #settings select,#single select { font-size:1rem }
+  #mediaTypes { grid-template-columns:minmax(0,1fr) auto auto; padding:.6rem .45rem }
+  #mediaTypes button,#mediaTypes span,#mediaTypes b { font-size:clamp(.71rem,3.25vw,.92rem) }
+}
+@media(max-width:400px) {
+  .lead h1 { font-size:2.05rem }
+  .lead img { width:2.75rem; top:.2rem }
+  .lead .eyebrow { font-size:.64rem }
+  #question .tickets { margin-top:.53rem }
+  #question h2 { font-size:1.19rem }
+  #comparison,#question { padding:.69rem }
+  #change b { font-size:.93rem }
+  #change span { font-size:.74rem }
+  #bills .bill { padding:.48rem }
+  .bill .label { font-size:.73rem }
+  .bill .allTotal,.bill .exact { font-size:.75rem }
+  #breakdown { padding:.78rem }
+}
+@media(max-width:355px) {
+  .lead .eyebrow { font-size:.61rem }
+  #question h2 { font-size:1.11rem }
+  #question .small { font-size:.8rem }
+  .lead h1 { font-size:1.88rem }
+  .lead { margin-bottom:.44rem }
+  #question .fiscal { font-size:.95rem }
+  #question .fraction { font-size:1.25rem }
+  #views button { font-size:.76rem }
+  #comparison .spread { gap:.1rem }
+}
+@media(max-width:530px) {
+  #mediaTypes { grid-template-columns:repeat(2,minmax(0,1fr));gap:.1rem .5rem }
+  #mediaTypes b,#mediaTypes span:first-child { grid-column:1/-1 }
+  #mediaTypes b { padding-top:.5rem; border-top:1px dashed #77728b }
+  #mediaTypes button,#mediaTypes span,#mediaTypes b { font-size:.85rem; text-align:left }
+  #mediaTypes button { min-height:39px }
+}
+@media print {
+  #mobileResult,#views,#settings,#progress,#drawer,#challenge,#skip,.bill button,#copyStatus,#reset,#play,#equal { display:none }
+  #comparison,.bill,#change,#breakdown { break-inside:avoid }
+  #result { display:block }
+  #breakdown { margin-top:1rem }
 }

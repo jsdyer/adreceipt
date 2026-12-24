@@ -14,18 +14,72 @@
 <a class="skip" href="#main">Skip to content</a>
 <header><a href="https://coolcode.ca/"><img src="./icon.svg" alt=""> CoolCode.ca</a><a href="#sources" id="source-link">Sources ↓</a><a href="{{SOURCE_URL}}">Code &amp; guide ↗</a></header>
 <main id="main">
-<div class="lead"><div><p class="eyebrow">Public Services and Procurement Canada · 2017–18 to 2023–24</p>
+<div class="lead"><div><p class="eyebrow">Federal ads · 2017–18 to 2023–24</p>
 <h1>{{TITLE}}</h1><p class="intro">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
 <img src="./icon.svg" alt=""></div>
 <noscript>Enable JavaScript for the interactive version or open the data below.</noscript>
 <p role="status" id="status">Opening the archive…</p>
-<div id="workspace" class="stack" hidden><section class="split">
+<div id="workspace" class="stack" hidden><nav id="views" aria-label="Activities">
+  <button id="start">Quick quiz</button>
+  <button id="compare">Compare years</button>
+  <button id="reveal">Split $100</button>
+</nav>
+<section id="duo" class="stack" hidden>
+  <div id="question">
+    <div class="spread"><span id="round" class="eyebrow"></span><strong id="points"></strong></div>
+    <h2 id="prompt" tabindex="-1"></h2>
+    <p class="small">Tap a year. The share is your clue.</p>
+    <div class="tickets" id="choices"></div>
+    <div class="spread">
+      <button id="skip" class="plain">Show answer</button>
+      <button id="challenge" class="plain">Copy question</button>
+    </div>
+  </div>
+  <div class="spread" id="progress" hidden><b id="answer" tabindex="-1" role="status"></b><button class="primary" id="next"></button></div>
+  <section id="result" class="stack" hidden>
+    <div id="comparison">
+      <div class="spread"><h2 id="subject" tabindex="-1"></h2><button id="flip" class="plain">⇄ Swap years</button></div>
+      <p id="conditions"></p>
+      <div class="tickets" id="bills"></div>
+      <div id="change" role="status"></div>
+      <p class="small" id="meaning"></p>
+    </div>
+    <div class="panel stack" id="settings">
+      <div class="spread"><h3>Choose two fiscal years</h3><button id="sharePair">Copy comparison</button></div>
+      <div class="pair">
+        <label>From<select id="fromYear"></select></label>
+        <label>To<select id="toYear"></select></label>
+      </div>
+      <div id="mediums" role="group" aria-label="Advertising medium"></div>
+      <label>Department<select id="compareDepartment"></select></label>
+      <details id="moreFilters"><summary>Audience, language &amp; management</summary><div class="stack">
+        <label>Audience<select id="compareAudience"></select></label>
+        <label>Ad language<select id="compareLanguage"></select></label>
+        <label>Campaign management field<select id="compareManager"></select></label>
+      </div></details>
+      <button id="mobileResult" class="plain"></button>
+      <div class="spread"><button id="reset">Clear filters</button><button id="inspect" class="plain">View second receipt →</button></div>
+      <div class="reversal">
+        <button class="primary" id="reverse">Find a reversal ↻</button>
+        <p class="small" id="reverseCount"></p>
+      </div>
+    </div>
+    <section id="breakdown" class="panel stack"><h3>Behind the receipts</h3>
+      <div id="mediaTypes"></div>
+      <p class="small">The longer dollar bar sets the scale for the pair. Stripes mark a negative amount. Share bars run from $0 to $100. A dash means there is no figure. Amounts are in Canadian dollars of the year shown.</p>
+      <div id="evidence"></div>
+      <p class="small">Sum Expenditures by fiscal year and media category, keeping negative adjustments. Divide by all media under the same filters and multiply by 100. PSPC reports placements through the Agency of Record. Production costs are excluded.</p>
+    </section>
+  </section>
+  <p id="copyStatus" role="status"></p>
+</section>
+<section class="split" id="single" hidden>
 <div class="stack">
 <div class="panel stack" id="filterbox">
 <h2>Where would you put $100?</h2>
 <p class="small">Allocate the full $100 with the sliders. Changing a line redistributes the rest proportionally.</p>
 <div id="allocation" class="stack"></div>
-<div class="flex"><button class="primary" id="play">Print my comparison</button><button id="equal">Split evenly</button></div>
+<div class="flex"><button class="primary" id="play">Compare my $100</button><button id="equal">Split evenly</button></div>
 <p id="score" role="status"></p>
 </div>
 <div class="panel stack">
@@ -36,8 +90,7 @@
 <button id="clear">All placements this year</button>
 </div>
 </div>
-<div class="stack" id="register"><section id="sealed" class="panel stack" hidden><div class="slip" aria-hidden="true">CANADA<br>MEDIA PLACEMENTS<br>✦ ✦ ✦<br><b>$100.00</b><br>RECEIPT ENCLOSED</div><h2>Ready to open the receipt?</h2><p>Set your split first, or jump straight to the reported spending.</p><button id="reveal">Skip the guess and explore</button></section>
-<section id="paper" class="stack" aria-labelledby="receiptTitle">
+<div class="stack" id="register"><section id="paper" class="stack" aria-labelledby="receiptTitle">
 <p class="eyebrow">Canada / Media placements</p>
 <h2 id="receiptTitle" tabindex="-1"></h2><p id="scope" class="small"></p>
 <div class="spread"><span>NET PLACEMENTS</span><strong id="total"></strong></div>
@@ -45,18 +98,37 @@
 <div class="spread"><b>Tap a line ↓</b><b id="scale">Per $100</b></div>
 <div id="lines"></div><p class="small" id="note"></p>
 <section id="detail" class="stack"><h3 id="cat"></h3><div id="types"></div><div id="departments"></div></section>
-<div id="barcode"></div><p class="small" id="records"></p>
+<button id="oneRecord">See source rows</button><button id="pairLink">Compare with another year →</button><div id="barcode"></div><p class="small" id="records"></p>
 </section>
 <div class="panel"><h2 id="trend"></h2><div id="history" class="history"></div><p id="trendNote" class="small"></p></div>
 </div>
-</section></div>
+</section>
+<details id="drawer" hidden>
+  <summary id="drawerLabel">Source rows</summary>
+  <div id="drawInner" class="stack">
+    <div class="pair">
+      <label>Fiscal year<select id="auditYear"></select></label>
+      <label>Show rows<select id="auditScope"></select></label>
+    </div>
+    <p class="small">Record numbers refer to the original PSPC CSV, counting its header as row 1. “No” and the online unit name reproduce the campaign management field. Negative values are adjustments.</p>
+    <div class="spread">
+      <b id="count" role="status"></b>
+      <button id="export">Download matching CSV ↓</button>
+    </div>
+    <div id="auditRows"></div>
+    <div class="spread">
+      <button id="back">← Previous</button><span id="pg"></span><button id="forward">Next →</button>
+    </div>
+  </div>
+</details>
+</div>
 <div class="tools">
 <button id="copy">Copy this view</button><span role="status" id="copied"></span>
 <select id="examples" aria-label="Load another example" hidden></select>
 <a class="btn" href="./series.csv" download="adreceipt-2026-12-24.csv">All data ↓ CSV</a>
 <a href="/crownlosses/">Try Crown Losses →</a></div>
 <details id="sources" open><summary>Where the numbers come from</summary>
-<p>PSPC reports ad placements through the Agency of Record from 2017–18 to 2023–24. Production costs are excluded. Checked 2026-12-24.</p><p>The original 2,121 rows include negative entries. Net dollars keep those adjustments. Each line divides that category’s cents by the net total. Rounding can move a displayed sum by a cent. No matching rows means no figure. Filtered totals of zero or less have no $100 split. The manager field reproduces the source’s “No” and online unit categories. Spending cannot establish who saw the ads. Adapted under the Open Government Licence – Canada.</p><p><a href="https://open.canada.ca/data/en/dataset/f9c132bc-4573-4bfd-bab5-3d242740bfea">Public Services and Procurement Canada documentation</a> · <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/bi1/placemedia-mediaplace/placemedia-mediaplace.csv">CSV</a></p>
+<p>PSPC reports ad placements through the Agency of Record from 2017–18 to 2023–24. Production costs are excluded. Checked 2026-12-24.</p><p>Quick quiz uses all departments and awards one point per correct answer. Find a reversal jumps to a pair where the share and dollar amount move in opposite directions. It uses the same filters and requires two positive amounts and shares from 0% to 100%, with at least 0.01 percentage points between them. The two receipts compare amounts for the selected medium with each year’s total for all media under the same filters. The $100 game estimates how many dollars to move between lines to match the selected receipt. The original 2,121 rows include negative entries. Net dollars keep those adjustments. Each line divides that category’s cents by the net total. Rounding can move a displayed sum by a cent. No matching rows means no figure. Filtered totals of zero or less have no $100 split. The manager field reproduces the source’s “No” and online unit categories. Spending cannot establish who saw the ads. Adapted under the Open Government Licence – Canada.</p><p><a href="https://open.canada.ca/data/en/dataset/f9c132bc-4573-4bfd-bab5-3d242740bfea">Public Services and Procurement Canada documentation</a> · <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/bi1/placemedia-mediaplace/placemedia-mediaplace.csv" id="publisher">Original CSV</a></p>
 </details>
 <!-- common-use-links -->
 </main>
